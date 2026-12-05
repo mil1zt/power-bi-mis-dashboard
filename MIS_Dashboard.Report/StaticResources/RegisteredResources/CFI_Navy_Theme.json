@@ -1,0 +1,22 @@
+{
+  "name": "CFI Navy",
+  "dataColors": [
+    "#3271D2",
+    "#000C3F",
+    "#FA621C",
+    "#7FA8E6",
+    "#1E8E5A",
+    "#B0B7C3",
+    "#5A6275",
+    "#F5B78E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#000C3F",
+  "tableAccent": "#3271D2",
+  "good": "#1E8E5A",
+  "neutral": "#B0B7C3",
+  "bad": "#FA621C",
+  "maximum": "#000C3F",
+  "center": "#7FA8E6",
+  "minimum": "#E7F2FF"
+}
