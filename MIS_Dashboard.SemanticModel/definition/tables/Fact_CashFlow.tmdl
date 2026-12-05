@@ -1,0 +1,63 @@
+table Fact_CashFlow
+	lineageTag: 9f2b5807-94c9-5218-99ec-e3ea631c51e1
+
+	column WeekNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1959c37-ec84-567d-a4b8-5f3124d78aee
+		summarizeBy: none
+		sourceColumn: WeekNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Section
+		dataType: string
+		lineageTag: 45e05eb1-116d-5507-9de6-cb40ac8ff5cf
+		summarizeBy: none
+		sourceColumn: Section
+
+		annotation SummarizationSetBy = Automatic
+
+	column Line
+		dataType: string
+		lineageTag: b65218fc-b9b4-5b1e-841c-7e5104b1365e
+		summarizeBy: none
+		sourceColumn: Line
+		sortByColumn: LineOrder
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 39c64e8d-4eaa-5714-85c0-d0069ca152f0
+		summarizeBy: none
+		sourceColumn: LineOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 4bb6be0f-ed9a-56db-ab97-b6747f5a3870
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_CashFlow = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "fact_cash_flow.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"WeekNo", Int64.Type}, {"Section", type text}, {"Line", type text}, {"LineOrder", Int64.Type}, {"Amount", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

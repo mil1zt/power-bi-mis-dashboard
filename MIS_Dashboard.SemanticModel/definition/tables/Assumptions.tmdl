@@ -1,0 +1,40 @@
+table Assumptions
+	lineageTag: ffac6e85-52c4-53e9-bddc-6096f732ac1c
+
+	column Item
+		dataType: string
+		lineageTag: 2362ef93-3408-50bd-876d-ad2a8d3f597a
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a32633b0-c7c7-53a7-8659-5fb738f8fdc7
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Basis
+		dataType: string
+		lineageTag: 368f3642-3db3-557b-bb11-662f2d6b67af
+		summarizeBy: none
+		sourceColumn: Basis
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Assumptions = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "assumptions.csv"), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Item", type text}, {"Value", type number}, {"Basis", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
