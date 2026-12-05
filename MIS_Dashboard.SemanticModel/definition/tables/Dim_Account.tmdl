@@ -1,0 +1,79 @@
+table Dim_Account
+	lineageTag: 7edc9315-a039-585b-ba4b-40c5ced21316
+
+	column AccountCode
+		dataType: int64
+		formatString: 0
+		lineageTag: ab10e3c3-883e-5081-af2f-323de29ccc07
+		summarizeBy: none
+		sourceColumn: AccountCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountName
+		dataType: string
+		lineageTag: 5c0e0e09-f8ab-5c22-9827-e7d8c613c494
+		summarizeBy: none
+		sourceColumn: AccountName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: fe2fd45e-76f8-5802-9985-e5f376c446b5
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column ScheduleIII_Line
+		dataType: string
+		lineageTag: f2ee2359-1783-52fa-96be-ac5090f0a37b
+		summarizeBy: none
+		sourceColumn: ScheduleIII_Line
+
+		annotation SummarizationSetBy = Automatic
+
+	column MIS_Line
+		dataType: string
+		lineageTag: 710add49-9b46-5e6d-aceb-8593c4767b8d
+		summarizeBy: none
+		sourceColumn: MIS_Line
+		sortByColumn: MIS_Order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MIS_Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 177180e2-07d5-50e3-9a23-7d4a19fa2ca2
+		summarizeBy: none
+		sourceColumn: MIS_Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sign
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e13ac529-e62e-5230-9d5e-a29792109cf6
+		summarizeBy: none
+		sourceColumn: Sign
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Account = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "dim_account.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"AccountCode", Int64.Type}, {"AccountName", type text}, {"Type", type text}, {"ScheduleIII_Line", type text}, {"MIS_Line", type text}, {"MIS_Order", Int64.Type}, {"Sign", Int64.Type}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

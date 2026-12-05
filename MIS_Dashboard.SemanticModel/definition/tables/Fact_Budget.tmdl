@@ -1,0 +1,46 @@
+table Fact_Budget
+	lineageTag: ccd18ce7-843b-5212-b090-36fbc49d17a2
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: bb574580-d14f-5e17-9522-3f254b9d80f7
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AccountCode
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e9b8f6d-3ac4-5a0e-adc1-cbbd153145f3
+		summarizeBy: none
+		sourceColumn: AccountCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 75fcd0d2-1b6b-57a1-84b2-a3a8e84f9646
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Budget = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "fact_budget.csv"), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"MonthStart", type date}, {"AccountCode", Int64.Type}, {"Amount", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

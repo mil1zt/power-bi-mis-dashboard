@@ -1,0 +1,468 @@
+table _Measures
+	lineageTag: fb9e6f41-47a3-5b65-8cd2-f456685433b0
+
+	/// Ledger amount shown as a positive number for both income and expense lines (debit = +, credit = - in the fact table).
+	measure Actual = ```
+			SUMX('Fact_Actual', 'Fact_Actual'[Amount] * RELATED('Dim_Account'[Sign]))
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 97c15f37-2bd9-56b2-b331-277fe843d169
+
+	/// Budget on the same basis as Actual.
+	measure Budget = ```
+			SUMX('Fact_Budget', 'Fact_Budget'[Amount] * RELATED('Dim_Account'[Sign]))
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 541eb57e-1c1d-5027-bb9f-034934a66262
+
+	/// Profit impact of actual vs budget. Positive = favourable for every line (income above budget or cost below budget). Blank for months with no budget.
+	measure Variance = ```
+			VAR HasBudget = NOT ISEMPTY(CALCULATETABLE('Fact_Budget', REMOVEFILTERS('Dim_Account')))
+			RETURN
+			    IF(HasBudget, SUM('Fact_Budget'[Amount]) - SUM('Fact_Actual'[Amount]))
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 64017299-cb42-55da-bbc7-a1ddf01d56a9
+
+	/// Variance as a share of budget.
+	measure 'Variance %' = ```
+			DIVIDE([Variance], [Budget])
+			```
+		formatString: 0.0%
+		displayFolder: 1 P&L
+		lineageTag: 31d7796b-1086-51ba-b9b3-9c99dac5bbeb
+
+	/// Font colour for conditional formatting: orange = adverse, green = favourable.
+	measure 'Variance Colour' = ```
+			SWITCH(TRUE(), [Variance] < 0, "#FA621C", [Variance] > 0, "#1E8E5A", "#000C3F")
+			```
+		displayFolder: 1 P&L
+		lineageTag: 6d3f08f0-20f6-5599-89c6-6ed44b1cf15e
+
+	/// Variance by MIS line excluding tax, so the bars add up to the PBT variance.
+	measure 'Variance (PBT lines)' = ```
+			IF(SELECTEDVALUE('Dim_Account'[Type]) = "Tax", BLANK(), [Variance])
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: b3c56592-887b-5ba3-af1c-f4bd60899f32
+
+	/// Revenue from operations, net of returns.
+	measure Revenue = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Revenue")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 2f231eae-8e49-54f2-98ae-7bf5886fe0fa
+
+	measure 'Revenue Budget' = ```
+			CALCULATE([Budget], 'Dim_Account'[MIS_Line] = "Revenue")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 13ca9536-b786-57e3-8be8-a7b2535b1cdc
+
+	/// Purchases plus change in inventories.
+	measure COGS = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Cost of goods sold")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 63b92da1-3ce5-570d-9904-f37fe95ff946
+
+	measure 'Gross Profit' = ```
+			[Revenue] - [COGS]
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 9ea8aa5e-feec-5156-b2d3-b49c195cabe4
+
+	measure 'Gross Margin %' = ```
+			DIVIDE([Gross Profit], [Revenue])
+			```
+		formatString: 0.0%
+		displayFolder: 1 P&L
+		lineageTag: d5fe6a5e-a798-53bb-9cb4-55cc151daacb
+
+	measure 'Other Income' = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Other income")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 3634f873-5853-5a84-81d9-56cc4dd9c71d
+
+	measure 'Operating Expenses' = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] IN {"Employee costs", "Rent", "Freight", "Sales commission", "Other operating expenses"})
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: dd10948c-2990-548c-aab8-b2f632449871
+
+	measure EBITDA = ```
+			[Gross Profit] + [Other Income] - [Operating Expenses]
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: db1e920d-168a-570f-b079-f260f01ba602
+
+	measure 'EBITDA Margin %' = ```
+			DIVIDE([EBITDA], [Revenue])
+			```
+		formatString: 0.0%
+		displayFolder: 1 P&L
+		lineageTag: 803a340d-b0b2-5efb-aab0-dac411fe2a07
+
+	measure Depreciation = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Depreciation")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 3a5fdfd8-3032-5cd5-8f36-6670adc9be78
+
+	measure 'Finance Costs' = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Finance costs")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 1bb174db-8c64-5b4a-8b76-3b3c050d61f5
+
+	/// Profit before tax.
+	measure PBT = ```
+			[EBITDA] - [Depreciation] - [Finance Costs]
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 44fa5bf3-d2a1-54c7-b118-0d3c33a65bf7
+
+	measure 'Tax Expense' = ```
+			CALCULATE([Actual], 'Dim_Account'[MIS_Line] = "Tax")
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 23340f30-97d3-5ac0-9f6b-ff759da3cfcb
+
+	/// Profit after tax.
+	measure PAT = ```
+			[PBT] - [Tax Expense]
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 8ed1ef09-4b85-51d6-ba59-6369cda3de07
+
+	measure 'PBT Budget' = ```
+			VAR b = CALCULATE(SUM('Fact_Budget'[Amount]), 'Dim_Account'[Type] <> "Tax")
+			RETURN
+			    IF(NOT ISBLANK(b), -b)
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 9a59c5c3-1004-55f2-bbd5-462c9dbecf76
+
+	/// Positive = PBT ahead of budget.
+	measure 'PBT vs Budget' = ```
+			VAR b = [PBT Budget]
+			RETURN
+			    IF(NOT ISBLANK(b), [PBT] - b)
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 472acd6c-6766-55a8-bed6-ddddd124921b
+
+	/// Revenue of the previous quarter. Blank unless exactly one full quarter is selected, so a single month is never compared with a whole quarter.
+	measure 'Revenue Prior Quarter' = ```
+			VAR q = MAX('Dim_Date'[QuarterIndex])
+			VAR FullQuarter = HASONEVALUE('Dim_Date'[Quarter]) && COUNTROWS('Dim_Date') = CALCULATE(COUNTROWS('Dim_Date'), REMOVEFILTERS('Dim_Date'), 'Dim_Date'[QuarterIndex] = q)
+			RETURN
+			    IF(FullQuarter, CALCULATE([Revenue], REMOVEFILTERS('Dim_Date'), 'Dim_Date'[QuarterIndex] = q - 1))
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: 90783cfc-992a-5b51-a482-078b9cdd85f3
+
+	/// Change in revenue against the previous quarter. Needs a single quarter selected.
+	measure 'Revenue QoQ %' = ```
+			VAR p = [Revenue Prior Quarter]
+			RETURN
+			    DIVIDE([Revenue] - p, p)
+			```
+		formatString: 0.0%
+		displayFolder: 1 P&L
+		lineageTag: 602de480-8ee0-59fd-a38c-78a386ef8e00
+
+	/// Must be 0.
+	measure 'Check: PBT build-up vs ledger' = ```
+			[PBT] - (0 - CALCULATE(SUM('Fact_Actual'[Amount]), 'Dim_Account'[Type] <> "Tax"))
+			```
+		formatString: #,0
+		displayFolder: 1 P&L
+		lineageTag: fba18d0e-d008-5747-8b8a-6fc1a342ff00
+
+	/// Open customer invoices at 31 Dec 2026, net of credit notes.
+	measure 'Open AR' = ```
+			SUM('Fact_AR_Open'[Amount])
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: bb07856d-0ae9-5918-8e37-15662a454ac9
+
+	measure 'Overdue AR' = ```
+			CALCULATE([Open AR], 'Fact_AR_Open'[Status] = "Overdue")
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: eda9ba37-e657-5a7a-8e7f-46f3966a60ee
+
+	measure 'Max Days Outstanding' = ```
+			MAX('Fact_AR_Open'[DaysOutstanding])
+			```
+		formatString: 0
+		displayFolder: 2 Working capital
+		lineageTag: 2fa1bde8-fcec-5046-9bfc-16883ca31d46
+
+	/// Open supplier bills at 31 Dec 2026, net of debit notes.
+	measure 'Open AP' = ```
+			SUM('Fact_AP_Open'[Amount])
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: 3b81acdd-6651-559c-a2c3-20412fad3598
+
+	measure 'Revenue (Latest Quarter)' = ```
+			VAR q = CALCULATE(MAX('Dim_Date'[QuarterIndex]), REMOVEFILTERS('Dim_Date'))
+			RETURN
+			    CALCULATE([Revenue], REMOVEFILTERS('Dim_Date'), 'Dim_Date'[QuarterIndex] = q)
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: 2f20b2e1-60d0-5e67-bfdf-4ff8c54b7654
+
+	measure 'COGS (Latest Quarter)' = ```
+			VAR q = CALCULATE(MAX('Dim_Date'[QuarterIndex]), REMOVEFILTERS('Dim_Date'))
+			RETURN
+			    CALCULATE([COGS], REMOVEFILTERS('Dim_Date'), 'Dim_Date'[QuarterIndex] = q)
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: 8d26711c-ebe6-5b3f-8c3a-0dab752eef16
+
+	/// Net purchases (purchases less returns).
+	measure 'Purchases (Latest Quarter)' = ```
+			VAR q = CALCULATE(MAX('Dim_Date'[QuarterIndex]), REMOVEFILTERS('Dim_Date'))
+			RETURN
+			    CALCULATE(SUM('Fact_Actual'[Amount]), REMOVEFILTERS('Dim_Date'), 'Dim_Date'[QuarterIndex] = q, 'Dim_Account'[ScheduleIII_Line] = "Purchases of stock-in-trade")
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: f2584653-5d3c-5d56-a241-5b7c8753d07f
+
+	/// Receivables include GST, so revenue is grossed up at 18% before dividing.
+	measure DSO = ```
+			DIVIDE([Open AR], [Revenue (Latest Quarter)] * (1 + [GST Rate on Sales])) * [Days in Quarter]
+			```
+		formatString: 0.0
+		displayFolder: 2 Working capital
+		lineageTag: 6c4dcc24-f126-5168-8e5c-964fc116ea8f
+
+	measure DPO = ```
+			DIVIDE([Open AP], [Purchases (Latest Quarter)] * (1 + [Blended GST Rate on Purchases])) * [Days in Quarter]
+			```
+		formatString: 0.0
+		displayFolder: 2 Working capital
+		lineageTag: 97f8f191-a018-53ce-b513-8b4d7e5c998c
+
+	measure 'Inventory Days' = ```
+			DIVIDE([Inventory], [COGS (Latest Quarter)]) * [Days in Quarter]
+			```
+		formatString: 0.0
+		displayFolder: 2 Working capital
+		lineageTag: c1ac419e-d386-5d44-9b8d-febbd136b270
+
+	/// Days.
+	measure 'Cash Conversion Cycle' = ```
+			[DSO] + [Inventory Days] - [DPO]
+			```
+		formatString: 0.0
+		displayFolder: 2 Working capital
+		lineageTag: 3e7ca2bf-23ae-5b21-8224-b34109e378b6
+
+	measure 'Current Ratio' = ```
+			DIVIDE([Open AR] + [Inventory] + [Cash and Bank] + [Other Current Assets], [Current Liabilities] + [Current Maturities of Term Loan])
+			```
+		formatString: 0.00
+		displayFolder: 2 Working capital
+		lineageTag: 5b492c1c-7187-50f8-a9b9-360fa7d58081
+
+	/// Must be 0.
+	measure 'Check: AR vs trial balance' = ```
+			CALCULATE([Open AR], REMOVEFILTERS('Fact_AR_Open')) - CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Trade receivables (TB)")
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: bedf9912-3599-540c-a8a7-635244b4d111
+
+	/// Must be 0.
+	measure 'Check: AP vs trial balance' = ```
+			CALCULATE([Open AP], REMOVEFILTERS('Fact_AP_Open')) - CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Trade payables (TB)")
+			```
+		formatString: #,0
+		displayFolder: 2 Working capital
+		lineageTag: b1bbc2ed-25a4-51d1-a023-01902b928312
+
+	/// Receipts positive, payments negative.
+	measure 'Net Cash Flow' = ```
+			SUM('Fact_CashFlow'[Amount])
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: 45807dca-e6c0-579c-818f-1960c970325e
+
+	measure Receipts = ```
+			CALCULATE([Net Cash Flow], 'Fact_CashFlow'[Section] = "Receipts")
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: c3f8ea29-a9bc-5736-9e5a-2c748f9bba79
+
+	/// Shown as a positive number.
+	measure Payments = ```
+			0 - CALCULATE([Net Cash Flow], 'Fact_CashFlow'[Section] = "Payments")
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: 4fc2d081-db14-5fb4-984b-86e4755c9b80
+
+	/// Opening cash plus all net flows up to and including the week.
+	measure 'Closing Balance' = ```
+			VAR wk = MAX('Dim_Week'[WeekNo])
+			RETURN
+			    [Opening Cash] + CALCULATE(SUM('Fact_CashFlow'[Amount]), REMOVEFILTERS('Fact_CashFlow'), REMOVEFILTERS('Dim_Week'), 'Dim_Week'[WeekNo] <= wk)
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: c48e4f41-ed0b-5ba9-8bc3-593666add07f
+
+	measure 'Opening Balance (Week)' = ```
+			[Closing Balance] - CALCULATE([Net Cash Flow], REMOVEFILTERS('Fact_CashFlow'))
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: 14fba41e-b2b0-532e-a1aa-11ff92ae8ab1
+
+	measure 'Headroom over Buffer' = ```
+			[Closing Balance] - [Minimum Cash Buffer]
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: 30e26d9d-9c05-52d9-a848-cb39fa58c2ad
+
+	measure 'Lowest Closing Balance' = ```
+			MINX(ALL('Dim_Week'), [Closing Balance])
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: fbb504ca-4d5c-5ab5-89d1-27efad4f7bd3
+
+	measure 'Lowest Balance Week' = ```
+			VAR t = ADDCOLUMNS(ALL('Dim_Week'), "@bal", [Closing Balance])
+			VAR m = MINX(t, [@bal])
+			RETURN
+			    CONCATENATEX(FILTER(t, [@bal] = m), 'Dim_Week'[WeekLabel], ", ")
+			```
+		displayFolder: 3 Cash
+		lineageTag: 48aaa59c-84c4-527b-b70a-bd900ab46a4f
+
+	measure 'Closing Cash (Week 13)' = ```
+			[Opening Cash] + CALCULATE(SUM('Fact_CashFlow'[Amount]), REMOVEFILTERS('Fact_CashFlow'), REMOVEFILTERS('Dim_Week'))
+			```
+		formatString: #,0
+		displayFolder: 3 Cash
+		lineageTag: 0c8870da-06f4-5a4d-800f-4a41dbb86b99
+
+	measure Inventory = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Inventory")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: cb63b69b-7d7a-540a-a167-e15a77ad1ec0
+
+	measure 'Cash and Bank' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Cash and bank")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: 8c00344d-6406-5066-ae14-799a35292823
+
+	measure 'Other Current Assets' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Other current assets")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: e87b79da-3d29-59cf-9729-b42425349f15
+
+	measure 'Current Liabilities' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Current liabilities (excl. borrowings)")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: f10aa7a4-95af-5a46-8dd2-82b83c76c05c
+
+	measure 'Current Maturities of Term Loan' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Current maturities of term loan")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: 81207229-60e6-5a4a-aaad-d2b95dd9fa99
+
+	measure 'Opening Cash' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Opening cash & bank")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: c80d91cc-675f-506d-b967-47c96d604188
+
+	measure 'Minimum Cash Buffer' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Minimum cash buffer")
+			```
+		formatString: #,0
+		displayFolder: 4 Assumptions
+		lineageTag: f741061e-f453-5251-abd6-de0906b2158e
+
+	measure 'GST Rate on Sales' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "GST rate on sales")
+			```
+		formatString: 0.0%
+		displayFolder: 4 Assumptions
+		lineageTag: aed758bb-1f96-56af-8bbc-557b2d8c4db9
+
+	measure 'Blended GST Rate on Purchases' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Blended GST rate on purchases")
+			```
+		formatString: 0.0%
+		displayFolder: 4 Assumptions
+		lineageTag: 6619ad29-632c-5d39-89ed-503097840c72
+
+	measure 'Days in Quarter' = ```
+			CALCULATE(SUM('Assumptions'[Value]), 'Assumptions'[Item] = "Days in quarter")
+			```
+		formatString: 0
+		displayFolder: 4 Assumptions
+		lineageTag: a747adc5-1723-5452-9481-f9efb4c8f1af
+
+	column Value
+		isHidden
+		formatString: 0
+		lineageTag: 2241a957-c50a-54ab-8f86-011319ab8d0d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ```
+				{0}
+				```

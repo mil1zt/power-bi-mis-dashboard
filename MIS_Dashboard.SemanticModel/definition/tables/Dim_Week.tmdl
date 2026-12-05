@@ -1,0 +1,69 @@
+table Dim_Week
+	lineageTag: cae60e43-47b6-5206-898c-cdee39411ec9
+
+	column WeekNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1eb75ed2-2212-5035-9e16-efd9d14aeb3c
+		summarizeBy: none
+		sourceColumn: WeekNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Week
+		dataType: string
+		lineageTag: ba914c6a-cc16-5eef-8434-a27ae87a5236
+		summarizeBy: none
+		sourceColumn: Week
+		sortByColumn: WeekNo
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStart
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e50e9d97-0cac-510e-b3b8-4b278933800c
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WeekEnd
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 50610b39-c89b-579b-8ce4-d1f629ab00be
+		summarizeBy: none
+		sourceColumn: WeekEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WeekLabel
+		dataType: string
+		lineageTag: 3ea8c0a3-3948-53c1-8ad9-c954d6fa2346
+		summarizeBy: none
+		sourceColumn: WeekLabel
+		sortByColumn: WeekNo
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Week = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "dim_week.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"WeekNo", Int64.Type}, {"Week", type text}, {"WeekStart", type date}, {"WeekEnd", type date}, {"WeekLabel", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

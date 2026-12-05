@@ -1,0 +1,82 @@
+table Fact_AP_Open
+	lineageTag: b0fb188b-274b-5a07-a91b-5036f285e827
+
+	column Vendor
+		dataType: string
+		lineageTag: 55cbc796-4adb-5f3c-ade7-1cde9b98602f
+		summarizeBy: none
+		sourceColumn: Vendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ref
+		dataType: string
+		lineageTag: 721e36d7-d41a-5fb1-a7ca-7afeaaa9c9ad
+		summarizeBy: none
+		sourceColumn: Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 6ca00e1a-265b-5d57-ab2a-d4cab77b9dff
+		summarizeBy: none
+		sourceColumn: BillDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TermsDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e0b1544-8329-5459-a2ed-02063910443c
+		summarizeBy: none
+		sourceColumn: TermsDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 6824b549-04fb-514e-8dff-7c8c619cf1f0
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column DueDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 65e3c748-7a64-5426-97e5-696c1d75eb8d
+		summarizeBy: none
+		sourceColumn: DueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PlannedPayment
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 4f40ffa5-c31b-5172-9ccf-82b294e0f96f
+		summarizeBy: none
+		sourceColumn: PlannedPayment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fact_AP_Open = m
+		mode: import
+		source =
+				let
+					Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+					Source = Csv.Document(File.Contents(Folder & "fact_ap_open.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Vendor", type text}, {"Ref", type text}, {"BillDate", type date}, {"TermsDays", Int64.Type}, {"Amount", type number}, {"DueDate", type date}, {"PlannedPayment", type date}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
