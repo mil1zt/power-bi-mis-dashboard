@@ -51,9 +51,3 @@ Measures worth reading (in `MIS_Dashboard.SemanticModel/definition/tables/_Measu
 
 All companies and data are fictional (simulated).
 
-## Related projects
-
-- [Automated Bank Reconciliation Engine (Python)](https://github.com/mil1zt/bank-reconciliation-engine)
-- [Finance Data Mart in SQL](https://github.com/mil1zt/finance-data-mart-sql)
-- [Payments Settlement Reconciliation (Python + SQL)](https://github.com/mil1zt/payments-settlement-reconciliation)
-- [Accounting portfolio: close, GST/TDS and audit working papers in Excel](https://github.com/mil1zt/accounting-portfolio)
