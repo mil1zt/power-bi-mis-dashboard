@@ -1,0 +1,60 @@
+WeekNo,Section,Line,LineOrder,Amount
+1,Receipts,Collections - open receivables,1,3478003
+2,Receipts,Collections - open receivables,1,1754424
+3,Receipts,Collections - open receivables,1,2133086
+4,Receipts,Collections - open receivables,1,1855490
+5,Receipts,Collections - open receivables,1,997100
+6,Receipts,Collections - open receivables,1,1093521
+7,Receipts,Collections - open receivables,1,1255520
+8,Receipts,Collections - open receivables,1,1047490
+10,Receipts,Collections - open receivables,1,415124
+7,Receipts,Collections - new sales,2,2100000
+8,Receipts,Collections - new sales,2,2100000
+9,Receipts,Collections - new sales,2,2100000
+10,Receipts,Collections - new sales,2,2100000
+11,Receipts,Collections - new sales,2,2100000
+12,Receipts,Collections - new sales,2,2100000
+13,Receipts,Collections - new sales,2,2100000
+1,Payments,Suppliers - open payables,3,-2581404
+2,Payments,Suppliers - open payables,3,-1451086
+3,Payments,Suppliers - open payables,3,-2069248
+4,Payments,Suppliers - open payables,3,-777856
+5,Payments,Suppliers - open payables,3,-368550
+5,Payments,Supplier payments,4,-1450000
+6,Payments,Supplier payments,4,-1450000
+7,Payments,Supplier payments,4,-1450000
+8,Payments,Supplier payments,4,-1450000
+9,Payments,Supplier payments,4,-1450000
+10,Payments,Supplier payments,4,-1450000
+11,Payments,Supplier payments,4,-1450000
+12,Payments,Supplier payments,4,-1450000
+13,Payments,Supplier payments,4,-1450000
+1,Payments,Payroll,5,-482000
+5,Payments,Payroll,5,-482000
+9,Payments,Payroll,5,-482000
+1,Payments,Rent,6,-162000
+5,Payments,Rent,6,-162000
+9,Payments,Rent,6,-162000
+1,Payments,Opex,7,-85000
+2,Payments,Opex,7,-85000
+3,Payments,Opex,7,-85000
+4,Payments,Opex,7,-85000
+5,Payments,Opex,7,-85000
+6,Payments,Opex,7,-85000
+7,Payments,Opex,7,-85000
+8,Payments,Opex,7,-85000
+9,Payments,Opex,7,-85000
+10,Payments,Opex,7,-85000
+11,Payments,Opex,7,-85000
+12,Payments,Opex,7,-85000
+13,Payments,Opex,7,-85000
+1,Payments,Statutory,8,-134500
+3,Payments,Statutory,8,-59200
+5,Payments,Statutory,8,-62500
+7,Payments,Statutory,8,-310000
+9,Payments,Statutory,8,-62500
+11,Payments,Statutory,8,-320000
+11,Payments,Tax,9,-1100000
+4,Payments,Financing,10,-124750
+8,Payments,Financing,10,-123833
+13,Payments,Financing,10,-122917

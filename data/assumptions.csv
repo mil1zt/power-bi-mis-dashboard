@@ -1,0 +1,13 @@
+Item,Value,Basis
+Trade receivables (TB),14029758,Adjusted trial balance 31 Dec 2026
+Trade payables (TB),7248144,Adjusted trial balance 31 Dec 2026
+Inventory,4700000,Adjusted trial balance 31 Dec 2026
+Cash and bank,8198577,Adjusted trial balance 31 Dec 2026
+Other current assets,366587,Adjusted trial balance 31 Dec 2026
+Current liabilities (excl. borrowings),9061671,Adjusted trial balance 31 Dec 2026
+Current maturities of term loan,1200000,Adjusted trial balance 31 Dec 2026
+Opening cash & bank,8198577,"Cash forecast opening balance, 1 Jan 2027"
+Minimum cash buffer,1500000,Management policy
+GST rate on sales,0.18,Used to gross up revenue for DSO
+Blended GST rate on purchases,0.15,Used to gross up purchases for DPO
+Days in quarter,92,1 Oct - 31 Dec 2026
