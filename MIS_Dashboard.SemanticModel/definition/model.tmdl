@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","Dim_Account","Dim_Date","Fact_Actual","Fact_Budget","Fact_AR_Open","Fact_AP_Open","Dim_Week","Fact_CashFlow","Assumptions"]
+
+ref table Dim_Account
+ref table Dim_Date
+ref table Fact_Actual
+ref table Fact_Budget
+ref table Fact_AR_Open
+ref table Fact_AP_Open
+ref table Dim_Week
+ref table Fact_CashFlow
+ref table Assumptions
+ref table _Measures

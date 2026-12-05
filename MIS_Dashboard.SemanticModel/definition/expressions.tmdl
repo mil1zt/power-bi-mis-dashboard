@@ -1,0 +1,5 @@
+expression DataFolder = "C:\PowerBI\power-bi-mis-dashboard\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ab45a811-2375-5765-bbcb-9b207cfd92cc
+
+	annotation PBI_ResultType = Text
+

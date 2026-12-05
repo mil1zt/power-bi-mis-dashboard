@@ -1,0 +1,19 @@
+relationship 5b09ff28-4e15-530c-a263-ce919cb027d4
+	fromColumn: Fact_Actual.AccountCode
+	toColumn: Dim_Account.AccountCode
+
+relationship 3c93301c-6499-53f6-bc88-30bd7cb9f0fa
+	fromColumn: Fact_Budget.AccountCode
+	toColumn: Dim_Account.AccountCode
+
+relationship 89a0b087-da2e-5892-bae9-f255441340c7
+	fromColumn: Fact_Actual.MonthStart
+	toColumn: Dim_Date.MonthStart
+
+relationship 55cc7640-7f00-5f32-8c45-45b59fde5286
+	fromColumn: Fact_Budget.MonthStart
+	toColumn: Dim_Date.MonthStart
+
+relationship 69e3f4a6-f744-5b84-b973-629d71c8ca3a
+	fromColumn: Fact_CashFlow.WeekNo
+	toColumn: Dim_Week.WeekNo
