@@ -16,13 +16,6 @@ Every number on the dashboard ties to the Excel MIS pack from my [accounting por
 | 13-Week Cash | Will we stay above the ₹15 lakh minimum buffer? Weekly closing balance against the buffer, the lowest point and its week, and a weekly roll-forward |
 | Cash Flow Detail | The full 13-week forecast by receipt and payment line |
 
-## Screenshots
-
-| P&L Variance | Working Capital |
-|---|---|
-| ![P&L variance](images/pnl-variance.png) | ![Working capital](images/working-capital.png) |
-| **13-Week Cash** | **Cash Flow Detail** |
-| ![13-week cash](images/cash-forecast.png) | ![Cash flow detail](images/cash-flow-detail.png) |
 
 ## Data model
 
